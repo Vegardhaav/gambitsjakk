@@ -16,7 +16,7 @@ HER = os.path.dirname(os.path.abspath(__file__))
 def forventet(r, m): return 1 / (1 + 10 ** ((m - r) / 400))
 
 def beste_rating(par):   # par: [(poeng 0-2, motstanderrating)]
-    lo, hi = 0, 4500
+    lo, hi = -2000, 4500
     for _ in range(40):
         r = (lo + hi) / 2
         if sum(2 * forventet(r, m) for _, m in par) < sum(p for p, _ in par): lo = r
