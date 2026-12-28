@@ -1,4 +1,4 @@
-"""Trener NNUE-nettet (768 -> 2x256 -> 8 bøtter) og skriver det kvantisert til motoren.
+"""Trener NNUE-nettet (768 -> 2x512 -> 8 bøtter, speilet etter kongen) og skriver det kvantisert til motoren.
 
 Fasit = LAMBDA * Stockfish-vurdering + (1 - LAMBDA) * partiresultat, begge som forventet score 0-1.
 """
@@ -9,16 +9,21 @@ ap = argparse.ArgumentParser()
 ap.add_argument('data', nargs='+'); ap.add_argument('--ut', default='motor/gambit.nnue')
 ap.add_argument('--epoker', type=int, default=8); ap.add_argument('--batch', type=int, default=16384)
 ap.add_argument('--lr', type=float, default=1e-3); ap.add_argument('--lam', type=float, default=0.85)
-ap.add_argument('--start', default=None)
+ap.add_argument('--start', default=None); ap.add_argument('--skjult', type=int, default=512)
 a = ap.parse_args()
-N, QA, QB, SKALA, K = 256, 255, 64, 400, 160
+N, QA, QB, SKALA, K = a.skjult, 255, 64, 400, 160
 torch.manual_seed(0); rng = np.random.default_rng(0)
 
-deler = [np.fromfile(f, dtype=np.int16).reshape(-1, 34) for p in a.data for f in sorted(glob.glob(p))]
+deler = [np.memmap(f, dtype=np.int16, mode='r').reshape(-1, 34) for p in a.data for f in sorted(glob.glob(p))]
 # Siste 1 % av hver fil til validering. Partier ligger samlet i fila, så nesten ingen parti deles i to.
 val = np.concatenate([d[-len(d) // 100:] for d in deler]); deler = [d[:-len(d) // 100] for d in deler]
 D = np.concatenate(deler); del deler
 print(f'{len(D):,} til trening, {len(val):,} til validering', flush=True)
+
+def speil(x):
+    """Vender brettet sidelengs når egen konge (indeks 320-383) står på e-h."""
+    k = (((x >= 320) & (x < 384)).int() * (x & 4)).sum(1, keepdim=True)
+    return torch.where((k > 0) & (x < 768), x ^ 7, x)
 
 class Nett(nn.Module):
     def __init__(s):
@@ -29,6 +34,7 @@ class Nett(nn.Module):
     def forward(s, x):
         x = x.int(); tom = x == 768
         y = torch.where(tom, x, ((x // 384) ^ 1) * 384 + ((x % 384) ^ 56))      # samme brett fra motstanderens side
+        x, y = speil(x), speil(y)
         h = torch.cat([s.f(x), s.f(y)], 1) + s.b1.repeat(2)
         h = h.clamp(0, 1) ** 2
         bk = ((32 - tom.sum(1) - 1) // 4).clamp(max=7)

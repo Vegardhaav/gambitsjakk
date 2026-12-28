@@ -22,14 +22,16 @@ int tester() {
         printf("perft %d %llu %s\n", p.d, (unsigned long long)n, n == p.n ? "OK" : "FEIL");
     }
     // Trinnvis oppdatert akkumulator og nøkkel skal være lik full utregning.
-    std::mt19937 r(1); int sjekket = 0;
+    std::mt19937 r(1); int sjekket = 0; auto st = std::make_unique<Stabel>();
     for (int g = 0; g < 300; g++) {
-        Brett b; b.lesFen(g % 2 ? P[1].f : P[3].f); Akk a; nullstill(b, a);
-        for (int i = 0; i < 80; i++) {
+        Brett b; b.lesFen(g % 2 ? P[1].f : P[3].f); st->rot(b);
+        for (int i = 1; i <= 80; i++) {
             Liste l; b.lovlige(l); if (!l.n || b.femti > 95) break;
-            Endring d; Akk n, full; b.gjor(l.m[r() % l.n], d); oppdater(a, n, d); a = n; nullstill(b, full);
-            Brett c; c.lesFen(b.fen());
-            if (memcmp(&a, &full, sizeof a) || c.nokkel != b.nokkel || c.fen() != b.fen()) feil++;
+            Endring d; Brett n = b; n.gjor(l.m[r() % l.n], d); st->trekk(i, b, n, d); b = n;
+            Brett c; c.lesFen(b.fen()); if (c.nokkel != b.nokkel || c.fen() != b.fen()) feil++;
+            if (r() % 3) continue;                       // av og til flere trekk mellom hver utregning
+            Akk full; for (int s : {0, 1}) nullstill(b, full.v[s], s);
+            if (memcmp(&st->hent(b, i), &full, sizeof full)) feil++;
             sjekket++;
         }
     }
@@ -69,13 +71,14 @@ void pakk(const char* inn, const char* ut) {
         size_t a = l.find('|'), b = l.find('|', a + 1); int res = atoi(l.c_str() + a + 1), cp = atoi(l.c_str() + b + 1);
         if (std::abs(cp) > 3000) continue;
         Brett p; p.lesFen(l.substr(0, a)); int16_t r[34]; std::fill(r, r + 32, 768); int k = 0;
-        for (int c = 0; c < 2; c++) for (int t = 0; t < 6; t++) for (U64 x = p.bb[c][t]; x;) r[k++] = idx(p.tur, c, t, popp(x));
+        for (int c = 0; c < 2; c++) for (int t = 0; t < 6; t++) for (U64 x = p.bb[c][t]; x;) r[k++] = (c != p.tur) * 384 + t * 64 + (popp(x) ^ (p.tur ? 56 : 0));
         r[32] = cp; r[33] = (p.tur ? -res : res) + 1; fwrite(r, 2, 34, o); n++;
     }
     fclose(o); printf("%llu stillinger\n", (unsigned long long)n);
 }
 int main(int c, char** v) {
-    std::string sti = v[0]; sti = sti.substr(0, sti.find_last_of('/') + 1) + "gambit.nnue"; lastNett(sti);
+    std::string sti = v[0]; sti = sti.substr(0, sti.find_last_of('/') + 1) + "gambit.nnue";
+    if (!lastNett(sti)) fprintf(stderr, "Advarsel: fant ikke et gyldig nett i %s, bruker enkel vurdering\n", sti.c_str());
     if (c > 1 && std::string(v[1]) == "test") return tester();
     if (c > 6 && std::string(v[1]) == "datagen") { datagen(v[2], atoll(v[3]), atoi(v[4]), atoi(v[5]), v[6]); return 0; }
     if (c > 3 && std::string(v[1]) == "pakk") { pakk(v[2], v[3]); return 0; }
@@ -100,7 +103,7 @@ int main(int c, char** v) {
             if (mt) my = 1e9, hd = std::max(1.0, mt - 5);
             else if (tid[(int)b.tur] > 0) { double q = std::max(1.0, tid[(int)b.tur] - 30), i = ink[(int)b.tur]; my = std::min(q * 0.5, q / (mtg ? std::min(mtg, 25) : 25) + i * 0.7) * 0.8; hd = std::min(q * 0.6, my * 4); }
             Trekk m = s->finn(b, d, my, hd, n, true); printf("bestmove %s\n", uci(m).c_str());
-        } else if (t == "eval") { nullstill(b, s->akk[0]); printf("%d\n", s->eval(b, 0)); }
+        } else if (t == "eval") { s->st.rot(b); printf("%d\n", s->eval(b, 0)); }
         else if (t == "fen") puts(b.fen().c_str());
         else if (t == "quit") break;
         fflush(stdout);
