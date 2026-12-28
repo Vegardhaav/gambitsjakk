@@ -29,4 +29,5 @@ if __name__ == '__main__':
         for x in p.imap_unordered(par, range(PAR)): r.append(x / 2)
         s = sum(r) / len(r); u = 1.96 * (sum((x - s) ** 2 for x in r) / (len(r) - 1) / len(r)) ** .5
         e = lambda x: -400 * math.log10(1 / min(max(x, .001), .999) - 1)
-        print(f'{2*len(r)} partier: {s:.1%}  {e(s):+.0f} Elo  (95 %: {e(s-u):+.0f} til {e(s+u):+.0f})'); sys.stdout.flush(); os._exit(0)
+        print(f'{2*len(r)} partier: {s:.1%}  {e(s):+.0f} Elo  (95 %: {e(s-u):+.0f} til {e(s+u):+.0f})'); sys.stdout.flush()
+        p.terminate()
