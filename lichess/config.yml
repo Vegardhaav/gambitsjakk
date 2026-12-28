@@ -1,0 +1,68 @@
+# Oppsett for lichess-bot. Token skal IKKE stå her: repoet er offentlig.
+# start_bot.bat leser den fra token.txt, som git ignorerer.
+token: ""
+url: "https://lichess.org/"
+
+engine:
+  dir: "../"
+  name: "gambitsjakk.exe"
+  protocol: "uci"
+  ponder: false                    # motoren støtter ikke å tenke på motstanderens tid
+  polyglot:
+    enabled: true                  # false = motoren velger åpning selv (færre gambiter)
+    book:
+      standard:
+        - "../gambit.bin"
+    min_weight: 1
+    selection: "weighted_random"
+    max_depth: 12
+    normalization: "none"
+  draw_or_resign:
+    resign_enabled: true
+    resign_score: -1000
+    resign_moves: 5
+    offer_draw_enabled: true
+    offer_draw_score: 0
+    offer_draw_moves: 10
+    offer_draw_pieces: 10
+  uci_options:
+    Hash: 256
+
+abort_time: 30
+move_overhead: 1000                # millisekunder i reserve per trekk for nettforsinkelse
+
+challenge:
+  concurrency: 1
+  sort_by: "first"
+  preference: "human"
+  accept_bot: true
+  max_increment: 20
+  min_increment: 0
+  max_base: 1800
+  min_base: 120
+  variants:
+    - standard
+  time_controls:
+    - blitz
+    - rapid
+  modes:
+    - casual
+    - rated
+
+greeting:
+  hello: "Hei {opponent}! Jeg er {me}, en gambitglad sjakkmotor. Lykke til!"
+  goodbye: "Takk for partiet!"
+
+matchmaking:
+  allow_matchmaking: true          # utfordrer andre boter når den er ledig, slik får den rating
+  challenge_variant: "standard"
+  challenge_timeout: 5             # minutter uten parti før den utfordrer noen
+  challenge_initial_time:
+    - 180
+    - 300
+  challenge_increment:
+    - 2
+    - 3
+  opponent_rating_difference: 400
+  challenge_mode: "rated"
+  challenge_filter: "fine"

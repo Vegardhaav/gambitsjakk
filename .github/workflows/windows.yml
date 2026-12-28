@@ -1,0 +1,21 @@
+name: Windows og Lichess-oppsett
+on:
+  push:
+    paths: ['lichess/**', 'motor/**', '.github/workflows/windows.yml']
+  workflow_dispatch:
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Sett opp slik brukeren gjor
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File lichess/start_bot.ps1 -BareOppsett
+      - name: Regeltest av exe-fila
+        run: ./lichess/gambitsjakk.exe test
+      - name: Spill et parti gjennom simulatoren
+        working-directory: lichess/lichess-bot
+        env: { PYTHONUTF8: '1' }
+        run: venv/Scripts/python.exe ../sjekk_oppsett.py
+        timeout-minutes: 10

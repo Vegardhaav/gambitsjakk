@@ -77,7 +77,7 @@ void pakk(const char* inn, const char* ut) {
     fclose(o); printf("%llu stillinger\n", (unsigned long long)n);
 }
 int main(int c, char** v) {
-    std::string sti = v[0]; sti = sti.substr(0, sti.find_last_of('/') + 1) + "gambit.nnue";
+    std::string sti = v[0]; sti = sti.substr(0, sti.find_last_of("/\\") + 1) + "gambit.nnue";
     if (!lastNett(sti)) fprintf(stderr, "Advarsel: fant ikke et gyldig nett i %s, bruker enkel vurdering\n", sti.c_str());
     if (c > 1 && std::string(v[1]) == "test") return tester();
     if (c > 6 && std::string(v[1]) == "datagen") { datagen(v[2], atoll(v[3]), atoi(v[4]), atoi(v[5]), v[6]); return 0; }

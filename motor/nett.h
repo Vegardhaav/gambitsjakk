@@ -69,7 +69,7 @@ inline int nnue(const Brett& b, const Akk& a) {
         const int16_t *v = a.v[h ? !b.tur : b.tur], *w = NN.w2[bk] + h * N;
 #ifdef __AVX2__
         for (int i = 0; i < N; i += 16) {
-            __m256i x = _mm256_min_epi16(_mm256_max_epi16(_mm256_load_si256((const __m256i*)(v + i)), nul), mx);
+            __m256i x = _mm256_min_epi16(_mm256_max_epi16(_mm256_loadu_si256((const __m256i*)(v + i)), nul), mx);
             acc = _mm256_add_epi32(acc, _mm256_madd_epi16(x, _mm256_mullo_epi16(x, _mm256_loadu_si256((const __m256i*)(w + i)))));
         }
 #else
@@ -77,7 +77,7 @@ inline int nnue(const Brett& b, const Akk& a) {
 #endif
     }
 #ifdef __AVX2__
-    alignas(32) int32_t t[8]; _mm256_store_si256((__m256i*)t, acc); for (int x : t) sum += x;
+    alignas(32) int32_t t[8]; _mm256_storeu_si256((__m256i*)t, acc); for (int x : t) sum += x;
 #endif
     return int((sum / QA + NN.b2[bk]) * SKALA / (QA * QB));
 }

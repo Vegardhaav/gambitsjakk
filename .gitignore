@@ -4,3 +4,7 @@ __pycache__/
 data/
 *.bin
 *.pt
+lichess/token.txt
+lichess/.oppgradert
+lichess/lichess-bot/
+lichess/gambit.nnue

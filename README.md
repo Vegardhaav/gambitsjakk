@@ -30,6 +30,15 @@ Krever g++, make og en x86-prosessor med AVX2.
 
 `motor/gambitsjakk` er en UCI-motor og kan legges inn i vanlige sjakkprogrammer.
 
+## Spill på Lichess (Windows)
+Trenger [Python 3.11+](https://www.python.org/downloads/). Boten er på nett så lenge vinduet er åpent.
+
+1. Lag en **ny** konto på [lichess.org/signup](https://lichess.org/signup). Ikke spill partier på den.
+2. Lag en token med tilgangen «Play games with the bot API» [her](https://lichess.org/account/oauth/token/create?scopes[]=bot:play&description=gambitsjakk).
+3. Dobbeltklikk `lichess/start_bot.bat`, lim inn token og skriv `JA`. Kontoen blir da en BOT-konto for godt.
+
+Token lagres bare lokalt i `lichess/token.txt`, som git ignorerer. Innstillinger står i `lichess/config.yml`. Broen til Lichess er [lichess-bot](https://github.com/lichess-bot-devs/lichess-bot). Boten bruker en åpningsbok med 265 gambitlinjer, så den ofrer oftere enn motoren ville gjort alene.
+
 ## Slik virker den
 - **Søk** (`motor/sok.h`): alfa-beta med transposisjonstabell, nulltrekk, LMR og singulære utvidelser. Én tråd.
 - **Nett** (`motor/nett.h`): 768 → 2×512 → 8 utgangsbøtter, brettet speiles etter kongen, kvantisert til heltall. Bare inngangene som endres av et trekk regnes på nytt.
