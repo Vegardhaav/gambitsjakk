@@ -8,3 +8,4 @@ lichess/token.txt
 lichess/.oppgradert
 lichess/lichess-bot/
 lichess/gambit.nnue
+!lichess/gambit.bin
