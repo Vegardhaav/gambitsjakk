@@ -105,7 +105,8 @@ struct Soker {
         Trekk ttm = treff ? p.m : 0; int ttv = treff ? fraTT(p.v, ply) : 0;
         if (treff && !pv && gml.d >= d && (gml.t == 3 || (gml.t == 1 && ttv >= be) || (gml.t == 2 && ttv <= a))) return ttv;
         bool sj = b.sjakk();
-        int e = ev[ply] = sj ? -UEND : korr(b, eval(b, ply));
+        int raa = sj ? -UEND : eval(b, ply);  // ukorrigert, det er denne feilen måles mot
+        int e = ev[ply] = sj ? -UEND : korr(b, raa);
         if (treff && !sj && (gml.t == 3 || (gml.t == 1 && ttv > e) || (gml.t == 2 && ttv < e))) e = ttv;
         bool bedre = !sj && ply >= 2 && ev[ply] > ev[ply - 2];
         killer[ply + 1][0] = killer[ply + 1][1] = 0;
@@ -190,7 +191,7 @@ struct Soker {
             } else bonus(sh(bm), bo);
             for (int i = 0; i < sn; i++) bonus(sh(sliste[i]), -bo);
         }
-        if (!utelatt && !sj && (!bm || stille(bm)) && !(best >= be && best <= ev[ply]) && !(!bm && best >= ev[ply])) laerKorr(b, d, best - ev[ply]);
+        if (!utelatt && !sj && (!bm || stille(bm)) && !(best >= be && best <= ev[ply]) && !(!bm && best >= ev[ply])) laerKorr(b, d, best - raa);
         if (!utelatt) {
             TTpost& u = post(b.nokkel);
             if (u.k != (uint32_t)b.nokkel || d + 4 > u.d || best >= be)
