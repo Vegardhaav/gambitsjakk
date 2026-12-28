@@ -62,10 +62,23 @@ void datagen(const char* bok, U64 antall, int fro, int noder, const char* ut) {
         n += v.size();
     }
 }
+// "fen|resultat|cp" -> binært: 32 inngangsindekser (sett fra trekkeren, 768 = tom), cp, resultat 0/1/2.
+void pakk(const char* inn, const char* ut) {
+    std::ifstream f(inn); FILE* o = fopen(ut, "wb"); std::string l; U64 n = 0;
+    while (std::getline(f, l)) {
+        size_t a = l.find('|'), b = l.find('|', a + 1); int res = atoi(l.c_str() + a + 1), cp = atoi(l.c_str() + b + 1);
+        if (std::abs(cp) > 3000) continue;
+        Brett p; p.lesFen(l.substr(0, a)); int16_t r[34]; std::fill(r, r + 32, 768); int k = 0;
+        for (int c = 0; c < 2; c++) for (int t = 0; t < 6; t++) for (U64 x = p.bb[c][t]; x;) r[k++] = idx(p.tur, c, t, popp(x));
+        r[32] = cp; r[33] = (p.tur ? -res : res) + 1; fwrite(r, 2, 34, o); n++;
+    }
+    fclose(o); printf("%llu stillinger\n", (unsigned long long)n);
+}
 int main(int c, char** v) {
     std::string sti = v[0]; sti = sti.substr(0, sti.find_last_of('/') + 1) + "gambit.nnue"; lastNett(sti);
     if (c > 1 && std::string(v[1]) == "test") return tester();
     if (c > 6 && std::string(v[1]) == "datagen") { datagen(v[2], atoll(v[3]), atoi(v[4]), atoi(v[5]), v[6]); return 0; }
+    if (c > 3 && std::string(v[1]) == "pakk") { pakk(v[2], v[3]); return 0; }
     auto s = std::make_unique<Soker>(64); Brett b; b.lesFen(START); s->hist[s->hn++] = b.nokkel; std::string l;
     while (std::getline(std::cin, l)) {
         std::istringstream is(l); std::string t; is >> t;
