@@ -19,6 +19,8 @@ Betenkningstid 5 s + 0,05 s per trekk.
 
 v1 ble også testet med 20 s + 0,2 s: 3142 (3067–3205), 56 partier. v2 er ikke testet med lang tid.
 
+**Vanlige åpninger: 3238** (95 %: 3190–3281), 160 partier fra 40 åpninger mot Stockfish på 2900 og 3190. Åpningene kan ha vært med i treningen, så dette er en litt snillere test.
+
 ## Bruk
 Krever g++, make og en x86-prosessor med AVX2.
 
@@ -37,6 +39,7 @@ Krever g++, make og en x86-prosessor med AVX2.
 ## Test
     python test/gambit_elo.py                       # mot Stockfish
     python test/gambit_elo.py --mot <annen motor>   # head-to-head
+    python test/gambit_elo.py --bok test/vanlige.csv --elo 2900 3190   # vanlige åpninger
 
 Hver stilling spilles med begge farger. Usikkerheten er bootstrap over par av partier.
 

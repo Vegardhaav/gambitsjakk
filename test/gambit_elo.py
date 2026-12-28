@@ -50,8 +50,8 @@ if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--motor', default='motor/gambitsjakk'); ap.add_argument('--mot'); ap.add_argument('--stockfish', default='/usr/games/stockfish')
     ap.add_argument('--elo', type=int, nargs='+', default=[2400, 2600, 2800]); ap.add_argument('--tid', type=float, nargs=2, default=[10, 0.1])
-    ap.add_argument('--stillinger', type=int, default=0); ap.add_argument('--samtidig', type=int, default=os.cpu_count()); ap.add_argument('--ut')
-    o = vars(ap.parse_args()); st = list(csv.DictReader(open(HER + '/gambiter.csv'))); random.Random(0).shuffle(st)
+    ap.add_argument('--stillinger', type=int, default=0); ap.add_argument('--samtidig', type=int, default=os.cpu_count()); ap.add_argument('--ut'); ap.add_argument('--bok', default=HER + '/gambiter.csv')
+    o = vars(ap.parse_args()); st = list(csv.DictReader(open(o['bok']))); random.Random(0).shuffle(st)
     if o['stillinger']: st = st[:o['stillinger']]
     nivaa = [0] if o['mot'] else o['elo']
     jobb = [(i * 100 + k, s['fen'], s['familie'], s['gambitspiller'], h, e, o) for i, s in enumerate(st) for k, e in enumerate(nivaa) for h in (True, False)]
@@ -66,9 +66,9 @@ if __name__ == '__main__':
     for e in nivaa:
         q = [r for r in R if r['elo'] == e]; g = [r['poeng'] for r in q if r['gambitspiller']]; f = [r['poeng'] for r in q if not r['gambitspiller']]
         s, u, t = (sum(r['poeng'] == v for r in q) for v in (1, .5, 0))
-        print(f"mot {e or o['mot']}: {sum(r['poeng'] for r in q)/len(q):.1%}  (+{s} ={u} -{t})   som gambitspiller {sum(g)/len(g):.1%}, mot gambiten {sum(f)/len(f):.1%}")
+        print(f"mot {e or o['mot']}: {sum(r['poeng'] for r in q)/len(q):.1%}  (+{s} ={u} -{t})   som {'gambitspiller' if o['bok'].endswith('gambiter.csv') else 'hvit'} {sum(g)/len(g):.1%}, {'mot gambiten' if o['bok'].endswith('gambiter.csv') else 'som svart'} {sum(f)/len(f):.1%}")
     rnd = random.Random(1); bs = sorted(beste_rating(rnd.choices(par, k=len(par))) for _ in range(1000)); r = beste_rating(par)
-    print(f"{'Elo-forskjell' if o['mot'] else 'GAMBIT-ELO'}: {r:.0f}  (95 %: {bs[25]:.0f} til {bs[974]:.0f}), {len(R)} partier, {sum(x['grunn'] == 'tid' for x in R)} tapt på tid")
+    print(f"{'Elo-forskjell' if o['mot'] else 'GAMBIT-ELO' if o['bok'].endswith('gambiter.csv') else 'ELO, VANLIGE ÅPNINGER'}: {r:.0f}  (95 %: {bs[25]:.0f} til {bs[974]:.0f}), {len(R)} partier, {sum(x['grunn'] == 'tid' for x in R)} tapt på tid")
     if o['ut']:
         json.dump(dict(rating=round(r), lav=round(bs[25]), hoy=round(bs[974]), partier=len(R), oppsett={k: o[k] for k in ('elo', 'tid')}), open(o['ut'] + '.json', 'w'), indent=1)
         open(o['ut'] + '.pgn', 'w').write('\n\n'.join(x['pgn'] for x in R) + '\n')
