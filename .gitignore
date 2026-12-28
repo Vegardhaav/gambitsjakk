@@ -1,0 +1,5 @@
+*.o
+motor/gambitsjakk
+__pycache__/
+data/
+*.bin
