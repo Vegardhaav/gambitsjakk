@@ -1,0 +1,28 @@
+diff --git a/src/uci.cpp b/src/uci.cpp
+index 4d4ea68..5cd795e 100644
+--- a/src/uci.cpp
++++ b/src/uci.cpp
+@@ -1,3 +1,4 @@
++#include <fstream>
+ /*
+   Stockfish, a UCI chess playing engine derived from Glaurung 2.1
+   Copyright (C) 2004-2024 The Stockfish developers (see AUTHORS file)
+@@ -147,6 +148,18 @@ void UCI::loop() {
+             bench(pos, is, states);
+         else if (token == "d")
+             sync_cout << pos << sync_endl;
++        else if (token == "merk")
++        {
++            std::string inn, ut; is >> inn >> ut;
++            std::ifstream fi(inn); std::ofstream fo(ut); std::string l;
++            Eval::NNUE::verify(options, evalFiles);
++            while (std::getline(fi, l)) {
++                size_t k = l.find('|');
++                StateInfo si; Position p; p.set(l.substr(0, k), false, &si);
++                fo << l << '|' << (p.checkers() ? 32002 : UCI::to_cp(Eval::evaluate(p, 0))) << '\n';
++            }
++            sync_cout << "ferdig" << sync_endl;
++        }
+         else if (token == "eval")
+             trace_eval(pos);
+         else if (token == "compiler")
