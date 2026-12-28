@@ -2,15 +2,22 @@
 
 Sjakkmotor med et eget nevralt nett (NNUE), trent med ekstra vekt på gambiter.
 
-**Gambit-Elo: 3119** (95 %: 3085–3157), målt over 504 partier fra 84 gambitstillinger i 50 familier som er holdt utenfor treningen.
+**Gambit-Elo: 3209** (95 %: 3184–3235), målt over 504 partier fra 84 gambitstillinger i 50 familier som er holdt utenfor treningen.
 
 | Motstander (Stockfish 16, begrenset styrke) | Score | Som gambitspiller | Mot gambiten |
 |---|---|---|---|
-| 2600 | 93,5 % | 91,1 % | 95,8 % |
-| 2900 | 67,9 % | 61,9 % | 73,8 % |
-| 3190 | 51,8 % | 45,2 % | 58,3 % |
+| 2600 | 97,9 % | 98,2 % | 97,6 % |
+| 2900 | 80,7 % | 77,4 % | 83,9 % |
+| 3190 | 56,8 % | 48,8 % | 64,9 % |
 
-Betenkningstid 5 s + 0,05 s per trekk. Kontroll med 20 s + 0,2 s: 3142 (3067–3205), 56 partier.
+Betenkningstid 5 s + 0,05 s per trekk. 
+
+| Versjon | Nett | Stillinger | Gambit-Elo |
+|---|---|---|---|
+| v1 | 2×256 | 19 mill. | 3119 (3085–3157) |
+| v2 | 2×512, speilet | 35 mill. | 3209 (3184–3235) |
+
+v1 ble også testet med 20 s + 0,2 s: 3142 (3067–3205), 56 partier. v2 er ikke testet med lang tid.
 
 ## Bruk
 Krever g++, make og en x86-prosessor med AVX2.
@@ -23,8 +30,8 @@ Krever g++, make og en x86-prosessor med AVX2.
 
 ## Slik virker den
 - **Søk** (`motor/sok.h`): alfa-beta med transposisjonstabell, nulltrekk, LMR og singulære utvidelser. Én tråd.
-- **Nett** (`motor/nett.h`): 768 → 2×256 → 8 utgangsbøtter, kvantisert til heltall. Bare inngangene som endres av et trekk regnes på nytt.
-- **Data** (`trening/`): 19 mill. rolige stillinger fra selvspill, omtrent 40 % av partiene startet i en gambit. Fasiten er 85 % Stockfish 16.1 sin statiske vurdering og 15 % partiresultat.
+- **Nett** (`motor/nett.h`): 768 → 2×512 → 8 utgangsbøtter, brettet speiles etter kongen, kvantisert til heltall. Bare inngangene som endres av et trekk regnes på nytt.
+- **Data** (`trening/`): 35 mill. rolige stillinger fra selvspill, omtrent 40 % av partiene startet i en gambit. Fasiten er 85 % Stockfish 16.1 sin statiske vurdering og 15 % partiresultat.
 - **Første forsøk** (`colab/`): policy/value-nett med MCTS. Mye svakere.
 
 ## Test
@@ -33,7 +40,12 @@ Krever g++, make og en x86-prosessor med AVX2.
 
 Hver stilling spilles med begge farger. Usikkerheten er bootstrap over par av partier.
 
+`python test/duell.py <ny> <gammel>` er en rask A/B-test for utvikling. Den bruker gambiter fra treningssettet, så testsettet ikke brukes til å velge versjon.
+
+Prøvd uten gevinst: andre verdier for LMR, kuttnoder og futility, og korreksjonshistorikk.
+
 ## Forbehold
+- 3190 er høyeste nivå Stockfish 16 kan begrenses til, så ratinger over det er mindre sikre.
 - Tallet er på Stockfish sin UCI_Elo-skala. Det kan ikke sammenlignes direkte med FIDE- eller Lichess-rating.
 - Nettet lærte av Stockfish og måles mot Stockfish. En test mot helt andre motorer ville vært sterkere bevis.
 - Gambitfamiliene er holdt utenfor startstillingene i treningen, men selvspill kan ha nådd enkelte av de samme stillingene via andre trekkfølger.
